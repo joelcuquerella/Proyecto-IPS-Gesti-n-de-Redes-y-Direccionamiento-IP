@@ -38,6 +38,7 @@ try:
 except urllib.error.HTTPError as error:
     assert error.code == 401
 assert "Iniciar sesión" in get(anonymous, "/index.php")[1]
+assert "Iniciar sesión" in get(anonymous, "/index.php?view=topology")[1]
 admin, csrf = login("test-admin", "test-admin-only-password")
 status, _ = post(admin, "/index.php?view=vlans", {"csrf": "wrong", "action": "save", "name": "Denied", "tag": "372"})
 assert status == 403
@@ -75,6 +76,12 @@ assert "data-theme-toggle" in page and "theme.js" in page and "Saltar al conteni
 _, theme_script, _ = get(admin, "/theme.js")
 assert "proyecto-ips-theme" in theme_script
 viewer, vcsrf = login("test-viewer", "test-viewer-only-password")
+_, page, headers = get(viewer, "/index.php?view=topology")
+assert "Topología" in page and "topology.js" in page and "HTTP Test Map" in page and "Map Device" in page
+assert "HTTP Test VLAN" in page and "Content-Security-Policy" in headers
+assert "Importar CSV" not in page and 'name="action" value="save"' not in page
+_, script, _ = get(viewer, "/topology.js")
+assert "NetworkTopology" in script
 _, page, _ = get(viewer, map_url)
 assert "Map Device" in page and 'data-state="occupied"' in page and "Selecciona una dirección" not in page
 assert "view=devices&amp;edit=" not in page

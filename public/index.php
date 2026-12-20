@@ -9,7 +9,7 @@ require_once __DIR__ . '/../src/map.php';
 require_once __DIR__ . '/../src/dashboard.php';
 function h(mixed $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function href(string $view, array $params = []): string { return '?' . http_build_query(['view'=>$view]+$params); }
-$views = ['dashboard'=>'Resumen','networks'=>'Redes','vlans'=>'VLAN','devices'=>'Dispositivos','map'=>'Mapa de subredes','calculator'=>'Calculadora CIDR'];
+$views = ['dashboard'=>'Resumen','networks'=>'Redes','vlans'=>'VLAN','devices'=>'Dispositivos','map'=>'Mapa de subredes','topology'=>'Topología','calculator'=>'Calculadora CIDR'];
 $view = is_string($_GET['view'] ?? null) && isset($views[$_GET['view']]) ? $_GET['view'] : 'dashboard';
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $error = '';
@@ -102,11 +102,11 @@ if ($view==='calculator' && isset($_GET['cidr'])) {
 }
 ?>
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=h($views[$view])?> · Proyecto IPS</title><link rel="stylesheet" href="style.css?v=2"><script src="theme.js?v=2" defer></script><script src="app.js" defer></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=h($views[$view])?> · Proyecto IPS</title><link rel="stylesheet" href="style.css?v=2"><script src="theme.js?v=2" defer></script><script src="app.js" defer></script><?php if($view==='topology'): ?><link rel="stylesheet" href="topology.css"><script src="topology.js" defer></script><?php endif ?></head>
 <body class="app-shell"><a class="skip-link" href="#main-content">Saltar al contenido</a>
 <aside class="sidebar"><a class="brand" href="?view=dashboard"><span class="mark" aria-hidden="true">IP</span><strong>Proyecto IPS<small>Gestión de infraestructura</small></strong></a>
 <nav class="sidebar-nav" aria-label="Navegación">
-<?php $navIcons=['dashboard'=>'▦','networks'=>'⌘','vlans'=>'▤','devices'=>'▣','map'=>'▧','calculator'=>'∑']; foreach($views as $key=>$label): ?><a href="<?=h(href($key))?>" <?= $key===$view?'aria-current="page"':'' ?>><span class="nav-icon" aria-hidden="true"><?=h($navIcons[$key])?></span><span><?=h($label)?></span></a><?php endforeach ?>
+<?php $navIcons=['dashboard'=>'▦','networks'=>'⌘','vlans'=>'▤','devices'=>'▣','map'=>'▧','topology'=>'⌬','calculator'=>'∑']; foreach($views as $key=>$label): ?><a href="<?=h(href($key))?>" <?= $key===$view?'aria-current="page"':'' ?>><span class="nav-icon" aria-hidden="true"><?=h($navIcons[$key])?></span><span><?=h($label)?></span></a><?php endforeach ?>
 </nav>
 <div class="sidebar-foot"><div class="profile"><span class="avatar" aria-hidden="true"><?=h(strtoupper(substr($user['username'],0,1)))?></span><div><strong><?=h($user['username'])?></strong><small><?=$write?'Administrador':'Solo lectura'?></small></div></div><form action="/login.php" method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><input type="hidden" name="action" value="logout"><button class="logout">Cerrar sesión <span aria-hidden="true">↗</span></button></form></div>
 </aside>
@@ -117,6 +117,8 @@ if ($view==='calculator' && isset($_GET['cidr'])) {
 <?php require __DIR__.'/../src/dashboard_view.php'; ?>
 <?php elseif($view==='map' && $ready): ?>
 <?php require __DIR__.'/../src/map_view.php'; ?>
+<?php elseif($view==='topology'): ?>
+<?php if($ready): require __DIR__.'/../src/topology_view.php'; else: ?><section class="card">Inventario no disponible.</section><?php endif ?>
 <?php elseif($view==='calculator'): ?>
 <section class="card calculator"><h2>Calcula un bloque CIDR IPv4 o IPv6</h2><form method="get" class="fields"><input type="hidden" name="view" value="calculator"><label>Dirección y prefijo<input name="cidr" placeholder="192.0.2.15/24" required value="<?=h(is_string($_GET['cidr']??null)?$_GET['cidr']:'')?>"></label><button>Calcular</button></form>
 <?php if($calcError): ?><p class="error alert"><?=h($calcError)?></p><?php endif ?>

@@ -12,7 +12,7 @@ Proyecto IPS is a lightweight, self-hosted web application for network inventory
 - Persistent inventory backed by MySQL and PDO prepared statements.
 - Redesigned responsive interface with dark/light themes, keyboard focus styling, and unified dashboard, map and inventory layouts.
 - Responsive dashboard with live inventory statistics, subnet occupancy ranking, protocol distribution, VLAN device distribution, and protocol-conflict counts.
-- Visual subnet occupancy map and read-only JSON endpoints.
+- Visual subnet occupancy map, interactive logical network topology and read-only JSON endpoints.
 - Administrator and read-only viewer accounts, with password hashing and session expiry.
 - CSV import and export (with input validation and spreadsheet formula mitigation).
 - Docker Compose local environment, PHP, MySQL and HTTP integration tests.
@@ -56,6 +56,12 @@ The default dashboard calculates its KPIs, protocol distribution, per-VLAN devic
 Open **Mapa de subredes** or select a CIDR from the inventory. The map shows registered assignments, unregistered addresses, IPv4 network/broadcast reservations and conflicts where a registered device uses one of those reservations. It supports IPv4 and IPv6, uses 64-address windows, and accepts a jump to any address in the selected subnet. Totals remain exact even for a full IPv6 address space. Administrators can select available cells to prefill a device record; viewers can inspect the map without editing.
 
 The map reflects inventory records only, not whether an address is actually unused on the network. IPv4 /31 and /32 blocks do not reserve network/broadcast cells; IPv6 special-use and manual reservations are not yet modeled.
+
+### Logical network topology
+
+Open **Topología** to visualize the recorded VLAN → subnet → device relationships, including networks without a VLAN and VLANs without networks. Filter by VLAN, IP family, name, CIDR or IP, select a node to inspect its relationships, and open the subnet occupancy map directly from a subnet or device. Large inventories are split into pages of ten subnet branches (or empty VLANs), with devices disclosed eight at a time. Both administrators and viewers can explore the same read-only topology.
+
+This is a logical inventory diagram, not a physical network map, traffic monitor, device discovery tool or connectivity test. No network scans are performed. The public demo uses fictional inventory only.
 
 ### Read-only JSON interface
 
