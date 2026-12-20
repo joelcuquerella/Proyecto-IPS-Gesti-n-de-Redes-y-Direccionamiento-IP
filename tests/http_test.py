@@ -63,6 +63,14 @@ assert "203.0.113.192" in page and "203.0.113.255" in page and "Broadcast" in pa
 assert "Anterior" in page and "Siguiente" not in page
 _, page, _ = get(admin, "/index.php?view=devices&network_id=" + str(network_id) + "&ip=203.0.113.8")
 assert 'value="203.0.113.8"' in page
+status, _ = post(admin, "/index.php?view=devices", {"csrf": csrf, "action": "save", "name": "Protocol Conflict", "ip": "203.0.113.0", "network_id": str(network_id), "notes": ""})
+assert status == 200
+_, page, _ = get(admin, "/index.php?view=dashboard")
+assert 'data-dashboard="conflicts">1<' in page
+assert 'data-dashboard="networks">1<' in page
+assert 'data-dashboard="devices">2<' in page
+assert "HTTP Test Map" in page and "Ocupación por subred" in page
+assert "Distribución por protocolo" in page and "Dispositivos por VLAN" in page
 viewer, vcsrf = login("test-viewer", "test-viewer-only-password")
 _, page, _ = get(viewer, map_url)
 assert "Map Device" in page and 'data-state="occupied"' in page and "Selecciona una dirección" not in page

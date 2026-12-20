@@ -50,19 +50,17 @@ function protocol_reservation(array $network,string $bytes): ?string {
     return null;
 }
 
-function subnet_map(array $network,array $devices,?string $jump=null): array {
+function subnet_assignments(array $network,array $devices):array {
     $assigned=[];
     foreach($devices as $device){
         $ip=canonical_ip($device['ip']);
         if(!contains_ip($network,$ip)) continue;
         $assigned[bin2hex(ip_bytes($ip))]=$device;
     }
-    $start=$network['first'];
-    if($jump!==null && $jump!==''){
-        $ip=canonical_ip($jump);
-        if(!contains_ip($network,$ip)) throw new InvalidArgumentException('La dirección no pertenece a la subred seleccionada.');
-        $start=mask_ip(ip_bytes($ip),max($network['prefix'],strlen($start)*8-6));
-    }
+    return $assigned;
+}
+
+function subnet_usage(array $network,array $assigned):array {
     $conflicts=0;
     foreach($assigned as $key=>$device){
         if(protocol_reservation($network,hex2bin((string)$key))!==null) $conflicts++;
@@ -71,6 +69,22 @@ function subnet_map(array $network,array $devices,?string $jump=null): array {
     $total=pow2_decimal($network['host_bits']);
     $registered=count($assigned);
     $free=decimal_subtract_count($total,$registered+$reserved);
+    return [
+        'cidr'=>$network['cidr'],'total'=>$total,'registered'=>$registered,
+        'occupied'=>$registered-$conflicts,'reserved'=>$reserved,'conflicts'=>$conflicts,'free'=>$free,
+        'percent'=>$registered/(2**$network['host_bits'])*100
+    ];
+}
+
+function subnet_map(array $network,array $devices,?string $jump=null):array {
+    $assigned=subnet_assignments($network,$devices);
+    $usage=subnet_usage($network,$assigned);
+    $start=$network['first'];
+    if($jump!==null && $jump!==''){
+        $ip=canonical_ip($jump);
+        if(!contains_ip($network,$ip)) throw new InvalidArgumentException('La dirección no pertenece a la subred seleccionada.');
+        $start=mask_ip(ip_bytes($ip),max($network['prefix'],strlen($start)*8-6));
+    }
     $cells=[];$cursor=$start;
     for($i=0;$i<MAP_PAGE_SIZE && $cursor!==null && strcmp($cursor,$network['last'])<=0;$i++){
         $device=$assigned[bin2hex($cursor)]??null;
@@ -88,10 +102,7 @@ function subnet_map(array $network,array $devices,?string $jump=null): array {
         $before=adjacent_address($start,-1);
         $previous=inet_ntop(mask_ip($before,max($network['prefix'],strlen($start)*8-6)));
     }
-    return [
-        'cidr'=>$network['cidr'],'total'=>$total,'registered'=>$registered,
-        'occupied'=>$registered-$conflicts,'reserved'=>$reserved,'conflicts'=>$conflicts,'free'=>$free,
-        'percent'=>$registered/(2**$network['host_bits'])*100,
+    return $usage + [
         'cells'=>$cells,'previous'=>$previous,
         'next'=>$cursor!==null && strcmp($cursor,$network['last'])<=0?inet_ntop($cursor):null,
         'start'=>inet_ntop($start),'end'=>$cells[count($cells)-1]['ip'],
