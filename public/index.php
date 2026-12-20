@@ -118,7 +118,7 @@ if ($view==='calculator' && isset($_GET['cidr'])) {
 <?php elseif($view==='map' && $ready): ?>
 <?php require __DIR__.'/../src/map_view.php'; ?>
 <?php elseif($view==='topology'): ?>
-<?php if($ready) require __DIR__.'/../src/topology_view.php'; else: ?><section class="card">Inventario no disponible.</section><?php endif ?>
+<?php if($ready): require __DIR__.'/../src/topology_view.php'; else: ?><section class="card">Inventario no disponible.</section><?php endif ?>
 <?php elseif($view==='calculator'): ?>
 <section class="card calculator"><h2>Calcula un bloque CIDR IPv4 o IPv6</h2><form method="get" class="fields"><input type="hidden" name="view" value="calculator"><label>Dirección y prefijo<input name="cidr" placeholder="192.0.2.15/24" required value="<?=h(is_string($_GET['cidr']??null)?$_GET['cidr']:'')?>"></label><button>Calcular</button></form>
 <?php if($calcError): ?><p class="error alert"><?=h($calcError)?></p><?php endif ?>
