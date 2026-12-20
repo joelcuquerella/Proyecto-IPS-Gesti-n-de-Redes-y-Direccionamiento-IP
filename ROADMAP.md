@@ -22,7 +22,7 @@ Development milestones; completed implementation tasks are distinguished from pl
 ## Usability and adoption
 - [x] Implement validated CSV import/export.
 - [x] Provide interactive static sample using fictional data.
-- [ ] Enable GitHub Pages for the static sample (repository owner setting).
+- [x] Publish static sample on GitHub Pages and verify navigation and search.
 - [ ] Consider write-capable versioned API after authentication.
 - [ ] Provide English interface, screen captures and practical tutorials.
 - [ ] Gather feedback from students and IT technicians and prioritize real needs.

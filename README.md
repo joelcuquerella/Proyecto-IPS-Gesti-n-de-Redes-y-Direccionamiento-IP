@@ -1,6 +1,6 @@
 # Proyecto IPS — Network & IP Address Management
 
-[Español](#español) · [Roadmap](ROADMAP.md) · [MIT License](LICENSE)
+[Live demo](https://joelcuquerella.github.io/Proyecto-IPS-Gesti-n-de-Redes-y-Direccionamiento-IP/) · [Español](#español) · [Roadmap](ROADMAP.md) · [MIT License](LICENSE)
 
 Proyecto IPS is a lightweight, self-hosted web application for network inventory and IP address management. Originally created during a vocational placement in Network and Systems Administration (ASIR) in April 2025, it targets educational labs and small IT environments.
 
@@ -77,7 +77,7 @@ Import creates records only and is atomic (a failure rolls back the entire impor
 
 ### Static demonstration
 
-The [docs directory](docs/) contains an interactive, static sample with fictional data, separate from the real inventory. It can be hosted on GitHub Pages by selecting **Settings → Pages → Deploy from a branch → main /docs** after merging. No backend, account or real data is included.
+The [docs directory](docs/) contains an interactive, static sample with fictional data, separate from the real inventory. It is [live on GitHub Pages](https://joelcuquerella.github.io/Proyecto-IPS-Gesti-n-de-Redes-y-Direccionamiento-IP/). The demo's navigation and search were verified after deployment. No backend, account or real data is included.
 
 Las mejoras pendientes se detallan en la [hoja de ruta](ROADMAP.md). Se aceptan sugerencias y contribuciones mediante GitHub Issues y pull requests. Utiliza datos de red ficticios al informar de problemas.
 
