@@ -49,7 +49,24 @@ _, page, hdrs = get(admin, "/index.php?view=calculator&cidr=192.0.2.1%2F24")
 assert "192.0.2.0/24" in page and "Content-Security-Policy" in hdrs
 status, payload, _ = get(admin, "/api.php?resource=vlans")
 assert any(row["name"] == "HTTP Test VLAN" for row in json.loads(payload)["data"])
+status, _ = post(admin, "/index.php?view=networks", {"csrf": csrf, "action": "save", "name": "HTTP Test Map", "cidr": "203.0.113.0/24", "vlan_id": ""})
+assert status == 200
+network_id = next(row["id"] for row in json.loads(get(admin, "/api.php?resource=networks")[1])["data"] if row["name"] == "HTTP Test Map")
+status, _ = post(admin, "/index.php?view=devices", {"csrf": csrf, "action": "save", "name": "Map Device", "ip": "203.0.113.7", "network_id": str(network_id), "notes": ""})
+assert status == 200
+map_url = "/index.php?view=map&network=" + str(network_id)
+_, page, _ = get(admin, map_url)
+assert "Mapa de subredes" in page and "Map Device" in page and 'data-state="occupied"' in page and 'data-state="reserved"' in page
+assert page.count('data-state=') == 64
+_, page, _ = get(admin, map_url + "&jump=203.0.113.255")
+assert "203.0.113.192" in page and "203.0.113.255" in page and "Broadcast" in page
+assert "Anterior" in page and "Siguiente" not in page
+_, page, _ = get(admin, "/index.php?view=devices&network_id=" + str(network_id) + "&ip=203.0.113.8")
+assert 'value="203.0.113.8"' in page
 viewer, vcsrf = login("test-viewer", "test-viewer-only-password")
+_, page, _ = get(viewer, map_url)
+assert "Map Device" in page and 'data-state="occupied"' in page and "Selecciona una dirección" not in page
+assert "view=devices&amp;edit=" not in page
 _, page, _ = get(viewer, "/index.php?view=vlans")
 assert "HTTP Test VLAN" in page and "Importar CSV" not in page
 status, _ = post(viewer, "/index.php?view=vlans", {"csrf": vcsrf, "action": "save", "name": "Denied", "tag": "373"})
