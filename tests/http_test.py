@@ -71,6 +71,9 @@ assert 'data-dashboard="networks">1<' in page
 assert 'data-dashboard="devices">2<' in page
 assert "HTTP Test Map" in page and "Ocupación por subred" in page
 assert "Distribución por protocolo" in page and "Dispositivos por VLAN" in page
+assert "data-theme-toggle" in page and "theme.js" in page and "Saltar al contenido" in page
+_, theme_script, _ = get(admin, "/theme.js")
+assert "proyecto-ips-theme" in theme_script
 viewer, vcsrf = login("test-viewer", "test-viewer-only-password")
 _, page, _ = get(viewer, map_url)
 assert "Map Device" in page and 'data-state="occupied"' in page and "Selecciona una dirección" not in page

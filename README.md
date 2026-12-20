@@ -10,6 +10,7 @@ Proyecto IPS is a lightweight, self-hosted web application for network inventory
 - Normalize IPv4 and IPv6 CIDR blocks and calculate their first and last addresses.
 - Validate VLAN IDs and IP membership; prevent duplicate addresses and overlapping networks.
 - Persistent inventory backed by MySQL and PDO prepared statements.
+- Redesigned responsive interface with dark/light themes, keyboard focus styling, and unified dashboard, map and inventory layouts.
 - Responsive dashboard with live inventory statistics, subnet occupancy ranking, protocol distribution, VLAN device distribution, and protocol-conflict counts.
 - Visual subnet occupancy map and read-only JSON endpoints.
 - Administrator and read-only viewer accounts, with password hashing and session expiry.

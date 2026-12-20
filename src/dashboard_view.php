@@ -8,9 +8,9 @@
 ?>
 <div class="dash-kpis">
 <?php foreach(['networks'=>'Redes','vlans'=>'VLAN','devices'=>'Dispositivos'] as $key=>$label): ?>
-<a class="card dash-kpi" href="<?=h(href($key))?>"><span><?=h($label)?></span><strong data-dashboard="<?=h($key)?>"><?=h(dash_count($stats[$key]))?></strong><small>Ver inventario →</small></a>
+<a class="card dash-kpi" data-kind="<?=h($key)?>" href="<?=h(href($key))?>"><span><?=h($label)?></span><strong data-dashboard="<?=h($key)?>"><?=h(dash_count($stats[$key]))?></strong><small>Ver inventario →</small></a>
 <?php endforeach ?>
-<div class="card dash-kpi <?=$stats['conflicts']?'has-conflicts':''?>"><span>Conflictos IP</span><strong data-dashboard="conflicts"><?=h(dash_count($stats['conflicts']))?></strong><small><?=$stats['conflicts']?'Asignaciones en red/broadcast':'Sin conflictos de protocolo registrados'?></small></div>
+<div class="card dash-kpi <?=$stats['conflicts']?'has-conflicts':''?>" data-kind="conflicts"><span>Conflictos IP</span><strong data-dashboard="conflicts"><?=h(dash_count($stats['conflicts']))?></strong><small><?=$stats['conflicts']?'Asignaciones en red/broadcast':'Sin conflictos de protocolo registrados'?></small></div>
 </div>
 <?php if(!$networks): ?>
 <section class="card"><h2>Empieza a construir tu inventario</h2><p class="muted">Crea una subred y registra dispositivos para consultar las estadísticas de ocupación.</p><?php if($write): ?><a class="button" href="?view=networks">Crear red</a><?php endif ?></section>
