@@ -1,0 +1,27 @@
+name: PHP and inventory tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax checks
+        run: find public src config tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: IP unit tests
+        run: php tests/ip_test.php
+      - name: Start disposable test database and application
+        run: docker compose up -d --build --wait
+      - name: Integration tests
+        run: docker compose exec -T app php /var/www/tests/integration.php
+      - name: HTTP smoke tests
+        run: |
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8080/index.php | grep -q 'Proyecto IPS'
+          curl -fsS 'http://127.0.0.1:8080/index.php?view=calculator&cidr=192.0.2.1%2F24' | grep -q '192.0.2.0/24'
+          curl -fsS 'http://127.0.0.1:8080/api.php?resource=networks' | grep -q '"data"'
+      - name: Clean up
+        if: always()
+        run: docker compose down -v

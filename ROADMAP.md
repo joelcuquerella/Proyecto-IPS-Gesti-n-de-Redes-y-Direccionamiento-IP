@@ -1,29 +1,25 @@
 # Roadmap / Hoja de ruta
 
-Proyecto IPS is a prototype. This is a proposed development plan, not a record of delivered features or a commitment to release dates.
+Development milestones; completed implementation tasks are distinguished from planned work. Tests must pass before treating the MVP as verified.
 
-## 1. Functional foundation / Base funcional
-- [ ] Define a MySQL schema for networks, VLANs and devices, with relationships and constraints.
-- [ ] Implement create, read, update and delete operations using PDO prepared statements.
-- [ ] Add search and inventory views with clear empty and error states.
-- [ ] Supply synthetic sample data and database setup instructions.
+## Functional foundation
+- [x] Define MySQL schema for networks, VLANs and devices.
+- [x] Implement CRUD using PDO prepared statements and inventory search.
+- [x] Add IPv4/IPv6 CIDR calculation and membership/overlap validation.
+- [x] Prevent duplicate IPs and VLAN tags through database constraints.
+- [x] Provide a responsive local dashboard and read-only JSON endpoints.
+- [x] Add Docker Compose development environment and automated test definitions.
+- [ ] Collect usability feedback and expand synthetic sample data.
 
-## 2. IP address management / Direccionamiento IP
-- [ ] Validate IPv4/IPv6 addresses, CIDR prefixes and VLAN identifiers.
-- [ ] Detect conflicting or overlapping assignments and duplicate addresses.
-- [ ] Associate devices and addresses with networks and VLANs.
-- [ ] Explore CSV import and export with validation.
+## Security and reliability
+- [ ] Add authentication and role-based authorization before any shared deployment.
+- [ ] Review concurrent edits, audit logs, reserved addresses and multiple address spaces.
+- [ ] Expand end-to-end testing, review access control and document backup/restore.
 
-## 3. Quality and security / Calidad y seguridad
-- [ ] Add unit and integration tests for validation and database operations.
-- [ ] Configure continuous integration for linting and tests.
-- [ ] Review output escaping, CSRF protection, credential handling and access control.
-- [ ] Document safe deployment, configuration and backups.
+## Usability and adoption
+- [ ] Implement validated CSV import/export.
+- [ ] Consider write-capable versioned API after authentication.
+- [ ] Provide English interface, screen captures and practical tutorials.
+- [ ] Gather feedback from students and IT technicians and prioritize real needs.
 
-## 4. Accessibility and adoption / Accesibilidad y adopción
-- [ ] Provide a reproducible Docker-based local development setup.
-- [ ] Improve responsive layouts, usability and accessible forms.
-- [ ] Expand English and Spanish documentation and practical examples.
-- [ ] Collect feedback from students and IT technicians; prioritize findings in GitHub Issues.
-
-Progress will be reflected here only as work is completed and verified. Contributors are welcome to discuss scope and propose improvements.
+No adoption or production readiness is claimed.

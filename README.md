@@ -2,60 +2,58 @@
 
 [Español](#español) · [Roadmap](ROADMAP.md) · [MIT License](LICENSE)
 
-Proyecto IPS is an early-stage, self-hosted web application for network inventory and IP address management. It originated in a vocational placement in Network and Systems Administration (ASIR) in April 2025.
+Proyecto IPS is a lightweight, self-hosted web application for network inventory and IP address management. Originally created during a vocational placement in Network and Systems Administration (ASIR) in April 2025, it targets educational labs and small IT environments.
 
-Its goal is to provide a lightweight, approachable alternative for learning how network infrastructure can be documented and managed, especially in educational labs and small IT environments.
+## Development MVP
 
-## Project status
+- Create, edit, search and delete networks, VLANs and devices.
+- Normalize IPv4 and IPv6 CIDR blocks and calculate their first and last addresses.
+- Validate VLAN IDs and IP membership; prevent duplicate addresses and overlapping networks.
+- Persistent inventory backed by MySQL and PDO prepared statements.
+- Responsive dashboard and read-only JSON endpoints.
+- Docker Compose local environment, PHP unit tests and MySQL integration tests.
 
-**Prototype — not production-ready.** The current repository provides the application structure, navigation, placeholder pages for network, VLAN and device management, and a configurable PHP PDO connection helper for MySQL.
+**Development use only.** The app has no user authentication or authorization, and it has not undergone a security audit. It is designed to bind to localhost via Docker; do not expose it to the Internet or store sensitive operational data. No production deployment or third-party adoption is claimed.
 
-Database schema, persistent inventory operations, validation, authentication and automated tests are not yet implemented. See the [roadmap](ROADMAP.md) for planned work. No production deployment or third-party adoption is claimed.
-
-## Technology
-
-- PHP with PDO / MySQL
-- HTML and CSS
-- Apache was the original development environment
-
-## Preview locally
-
-Prerequisite: PHP installed on your development machine.
+## Run locally with Docker
 
 ```bash
 git clone https://github.com/joelcuquerella/Proyecto-IPS-Gesti-n-de-Redes-y-Direccionamiento-IP.git
 cd Proyecto-IPS-Gesti-n-de-Redes-y-Direccionamiento-IP
-php -S 127.0.0.1:8000 -t public
+docker compose up -d --build
 ```
 
-Open [http://127.0.0.1:8000/indexip.php](http://127.0.0.1:8000/indexip.php) to explore the prototype. The PHP development server is intended for local use only.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Create a VLAN (optional), a network and then a device. The initial database schema is loaded automatically for a new Docker volume. Use `docker compose down` to stop without deleting inventory. The development passwords are not for production; configure `DB_PASS` and `DB_ROOT_PASS` before first initialization if desired.
 
-The database helper reads `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS` from the process environment. See [config/.env.example](config/.env.example) for the variable names. An example file is not automatically loaded by PHP; configure the environment explicitly when database functionality is developed. Do not commit credentials.
+### Run tests
 
-## Repository layout
+```bash
+docker compose exec -T app php /var/www/tests/ip_test.php
+docker compose exec -T app php /var/www/tests/integration.php
+```
 
-| Directory | Responsibility |
-| --- | --- |
-| `public/` | Entry point, navigation, interface pages and styles |
-| `src/` | Shared header/footer and PDO connection helper |
-| `config/` | Database configuration and example environment variables |
+Run the integration test on a fresh disposable database: the test uses fixed synthetic inventory values and rolls back its changes. CI exercises syntax, IP validation, database operations and HTTP smoke tests.
 
-## Contributing
+### Read-only JSON interface
 
-Feedback, bug reports and suggestions are welcome through GitHub Issues. For proposed changes, open a pull request describing the problem, the solution and how it can be verified. Use synthetic network data rather than real infrastructure details or credentials.
+- `GET /api.php?resource=networks`
+- `GET /api.php?resource=vlans`
+- `GET /api.php?resource=devices`
+
+All endpoints are intended for local development. They are unauthenticated.
+
+### Design limits
+
+The inventory uses one address space; overlapping networks are rejected even across VLANs. IP addresses must fall within the selected CIDR, but reserved and special-purpose addresses are not excluded automatically. Authentication, role-based permissions, import/export and production hardening remain future work.
 
 ## Español
 
-Proyecto IPS es un prototipo de aplicación web autogestionada para inventariar redes y gestionar direccionamiento IP, VLAN y dispositivos. Nació durante las prácticas del ciclo de Administración de Sistemas Informáticos en Red (ASIR), en abril de 2025.
+Proyecto IPS es una aplicación web autogestionada para inventariar redes, VLAN y dispositivos. Incluye gestión persistente con MySQL, calculadora CIDR IPv4/IPv6, validación de direcciones, buscador y una interfaz JSON de solo lectura.
 
-Su objetivo es facilitar el aprendizaje y la documentación de infraestructuras de red en laboratorios educativos y pequeños entornos informáticos.
+Para ejecutarla localmente, utiliza las instrucciones de Docker anteriores. **Es un MVP de desarrollo, no un servicio preparado para producción:** no dispone de autenticación ni auditoría de seguridad. No lo expongas a Internet.
 
-**Estado actual:** estructura inicial de aplicación, navegación, páginas de ejemplo y conexión PDO configurable para MySQL. Todavía no dispone de esquema de base de datos, operaciones persistentes, validaciones, autenticación ni pruebas automatizadas. No está preparado para producción.
-
-Para probar la interfaz localmente, sigue las instrucciones de la sección *Preview locally*. Las mejoras previstas se detallan en la [hoja de ruta](ROADMAP.md). Se aceptan sugerencias y contribuciones mediante GitHub Issues y pull requests.
+Las mejoras pendientes se detallan en la [hoja de ruta](ROADMAP.md). Se aceptan sugerencias y contribuciones mediante GitHub Issues y pull requests. Utiliza datos de red ficticios al informar de problemas.
 
 ## Author / Autor
 
-Joel Cuquerella Bataller
-
-Released under the [MIT License](LICENSE).
+Joel Cuquerella Bataller · [MIT License](LICENSE)
