@@ -6,3 +6,5 @@ COPY public/ public/
 COPY src/ src/
 COPY config/ config/
 COPY tests/ tests/
+COPY database/ database/
+COPY bin/ bin/

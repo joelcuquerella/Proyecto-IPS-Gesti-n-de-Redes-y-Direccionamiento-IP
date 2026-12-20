@@ -12,12 +12,17 @@ Development milestones; completed implementation tasks are distinguished from pl
 - [ ] Collect usability feedback and expand synthetic sample data.
 
 ## Security and reliability
-- [ ] Add authentication and role-based authorization before any shared deployment.
+- [x] Add administrator and viewer roles, authentication, session expiry and CSRF checks.
+- [x] Add basic account lockout and password reset/disable CLI.
+- [x] Add CSV validation, transactional import and formula-safe export.
+- [ ] Independent security audit and deployment review before shared or external deployment.
 - [ ] Review concurrent edits, audit logs, reserved addresses and multiple address spaces.
 - [ ] Expand end-to-end testing, review access control and document backup/restore.
 
 ## Usability and adoption
-- [ ] Implement validated CSV import/export.
+- [x] Implement validated CSV import/export.
+- [x] Provide interactive static sample using fictional data.
+- [ ] Enable GitHub Pages for the static sample (repository owner setting).
 - [ ] Consider write-capable versioned API after authentication.
 - [ ] Provide English interface, screen captures and practical tutorials.
 - [ ] Gather feedback from students and IT technicians and prioritize real needs.

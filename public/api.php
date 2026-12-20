@@ -2,6 +2,8 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../src/db.php';
 require_once __DIR__ . '/../src/inventory.php';
+require_once __DIR__ . '/../src/auth.php';
+security_headers(); start_session();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -19,7 +21,9 @@ if (!$sql) {
     http_response_code(404); echo json_encode(['error'=>'Unknown resource']); exit;
 }
 try {
-    echo json_encode(['data'=>rows(get_connection(),$sql)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    $db=get_connection();
+    if(!current_user($db)){http_response_code(401);echo json_encode(['error'=>'Authentication required']);exit;}
+    echo json_encode(['data'=>rows($db,$sql)], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
     http_response_code(503); echo json_encode(['error'=>'Inventory unavailable']);
 }

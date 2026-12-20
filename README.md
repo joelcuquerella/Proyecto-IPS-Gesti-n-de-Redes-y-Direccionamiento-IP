@@ -11,9 +11,11 @@ Proyecto IPS is a lightweight, self-hosted web application for network inventory
 - Validate VLAN IDs and IP membership; prevent duplicate addresses and overlapping networks.
 - Persistent inventory backed by MySQL and PDO prepared statements.
 - Responsive dashboard and read-only JSON endpoints.
-- Docker Compose local environment, PHP unit tests and MySQL integration tests.
+- Administrator and read-only viewer accounts, with password hashing and session expiry.
+- CSV import and export (with input validation and spreadsheet formula mitigation).
+- Docker Compose local environment, PHP, MySQL and HTTP integration tests.
 
-**Development use only.** The app has no user authentication or authorization, and it has not undergone a security audit. It is designed to bind to localhost via Docker; do not expose it to the Internet or store sensitive operational data. No production deployment or third-party adoption is claimed.
+**Development use only.** The app includes basic authentication and roles, but has not undergone an independent security audit. It binds to localhost via Docker; do not expose it to the Internet or store sensitive operational data. No production deployment or third-party adoption is claimed.
 
 ## Run locally with Docker
 
@@ -23,7 +25,16 @@ cd Proyecto-IPS-Gesti-n-de-Redes-y-Direccionamiento-IP
 docker compose up -d --build
 ```
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Create a VLAN (optional), a network and then a device. The initial database schema is loaded automatically for a new Docker volume. Use `docker compose down` to stop without deleting inventory. The development passwords are not for production; configure `DB_PASS` and `DB_ROOT_PASS` before first initialization if desired.
+Initialize or upgrade the database and create an administrator (choose a unique password of at least 12 bytes):
+ 
+```bash
+docker compose exec app php /var/www/bin/setup.php
+docker compose exec app php /var/www/bin/user.php create admin admin
+# Optional read-only account
+docker compose exec app php /var/www/bin/user.php create viewer viewer
+```
+
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080) and sign in. There are no default application accounts. Create a VLAN (optional), a network and then a device. The initial database schema is loaded automatically for a new Docker volume. Use `docker compose down` to stop without deleting inventory. The development passwords are not for production; configure `DB_PASS` and `DB_ROOT_PASS` before first initialization if desired.
 
 ### Run tests
 
@@ -40,17 +51,33 @@ Run the integration test on a fresh disposable database: the test uses fixed syn
 - `GET /api.php?resource=vlans`
 - `GET /api.php?resource=devices`
 
-All endpoints are intended for local development. They are unauthenticated.
+All endpoints are intended for local development. They require an authenticated session. Viewers can read and export; only administrators can create, edit, delete or import.
 
 ### Design limits
 
-The inventory uses one address space; overlapping networks are rejected even across VLANs. IP addresses must fall within the selected CIDR, but reserved and special-purpose addresses are not excluded automatically. Authentication, role-based permissions, import/export and production hardening remain future work.
+The inventory uses one address space; overlapping networks are rejected even across VLANs. IP addresses must fall within the selected CIDR, but reserved and special-purpose addresses are not excluded automatically. Production hardening, multi-tenant access control and independent security review remain future work. See [SECURITY.md](SECURITY.md).
 
 ## Español
 
 Proyecto IPS es una aplicación web autogestionada para inventariar redes, VLAN y dispositivos. Incluye gestión persistente con MySQL, calculadora CIDR IPv4/IPv6, validación de direcciones, buscador y una interfaz JSON de solo lectura.
 
-Para ejecutarla localmente, utiliza las instrucciones de Docker anteriores. **Es un MVP de desarrollo, no un servicio preparado para producción:** no dispone de autenticación ni auditoría de seguridad. No lo expongas a Internet.
+Para ejecutarla localmente, utiliza las instrucciones de Docker anteriores. **Es un MVP de desarrollo, no un servicio preparado para producción:** incluye autenticación y roles básicos, pero no una auditoría de seguridad independiente. No lo expongas a Internet.
+
+### CSV
+
+Use UTF-8 comma-separated CSV files, import VLANs first, networks second, and devices last. Exact headers:
+
+| Resource | Headers |
+| --- | --- |
+| VLAN | `name,tag` |
+| Networks | `name,cidr,vlan_tag` |
+| Devices | `name,ip,network_cidr,notes` |
+
+Import creates records only and is atomic (a failure rolls back the entire import); it accepts up to 1 MB / 1,000 records. Export prefixes potentially dangerous spreadsheet formulas with an apostrophe to keep them literal. Re-import preserves that literal apostrophe. Exports include all records, not just search results.
+
+### Static demonstration
+
+The [docs directory](docs/) contains an interactive, static sample with fictional data, separate from the real inventory. It can be hosted on GitHub Pages by selecting **Settings → Pages → Deploy from a branch → main /docs** after merging. No backend, account or real data is included.
 
 Las mejoras pendientes se detallan en la [hoja de ruta](ROADMAP.md). Se aceptan sugerencias y contribuciones mediante GitHub Issues y pull requests. Utiliza datos de red ficticios al informar de problemas.
 
