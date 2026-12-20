@@ -9,6 +9,7 @@ Development milestones; completed implementation tasks are distinguished from pl
 - [x] Prevent duplicate IPs and VLAN tags through database constraints.
 - [x] Provide a responsive local dashboard and read-only JSON endpoints.
 - [x] Add real inventory-derived subnet occupancy, protocol distribution, VLAN distribution, conflict and empty-network statistics.
+- [x] Redesign application and static demo with a consistent professional design system, dark/light modes and responsive layouts.
 - [x] Map IPv4/IPv6 subnet occupancy with protocol reservations, conflict visibility and bounded pagination.
 - [ ] Add user-defined IP reservations and optional discovery integrations.
 - [x] Add Docker Compose development environment and automated test definitions.
