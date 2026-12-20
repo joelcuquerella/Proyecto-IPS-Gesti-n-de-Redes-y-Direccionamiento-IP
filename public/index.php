@@ -6,6 +6,7 @@ require_once __DIR__ . '/../src/db.php';
 require_once __DIR__ . '/../src/inventory.php';
 require_once __DIR__ . '/../src/csv.php';
 require_once __DIR__ . '/../src/map.php';
+require_once __DIR__ . '/../src/dashboard.php';
 function h(mixed $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function href(string $view, array $params = []): string { return '?' . http_build_query(['view'=>$view]+$params); }
 $views = ['dashboard'=>'Resumen','networks'=>'Redes','vlans'=>'VLAN','devices'=>'Dispositivos','map'=>'Mapa de subredes','calculator'=>'Calculadora CIDR'];
@@ -107,8 +108,7 @@ if ($view==='calculator' && isset($_GET['cidr'])) {
 <?php if($error): ?><p role="alert" class="alert error"><?=h($error)?></p><?php endif ?>
 <?php if($flash): ?><p role="status" class="alert"><?=h($flash)?></p><?php endif ?>
 <?php if($view==='dashboard'): ?>
-<div class="metrics"><?php foreach(['networks'=>count($networks),'vlans'=>count($vlans),'devices'=>count($devices)] as $key=>$total): ?><a class="card metric" href="<?=h(href($key))?>"><span><?=h($views[$key])?></span><strong><?=$ready?h($total):'—'?></strong><small>Ver inventario →</small></a><?php endforeach ?></div>
-<section class="card"><h2>Redes registradas</h2><?php if (!$networks): ?><p class="muted">No hay redes registradas.</p><?php if($write): ?><a class="button" href="?view=networks">Crear red</a><?php endif ?><?php else: ?><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>CIDR</th><th>VLAN</th></tr></thead><tbody><?php foreach($networks as $n): ?><tr><td><?=h($n['name'])?></td><td class="mono"><a href="<?=h(href('map',['network'=>$n['id']]))?>"><?=h($n['cidr'])?></a></td><td><?=h($n['tag']??'—')?></td></tr><?php endforeach ?></tbody></table></div><?php endif ?></section>
+<?php require __DIR__.'/../src/dashboard_view.php'; ?>
 <?php elseif($view==='map' && $ready): ?>
 <?php require __DIR__.'/../src/map_view.php'; ?>
 <?php elseif($view==='calculator'): ?>

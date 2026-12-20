@@ -10,7 +10,8 @@ Proyecto IPS is a lightweight, self-hosted web application for network inventory
 - Normalize IPv4 and IPv6 CIDR blocks and calculate their first and last addresses.
 - Validate VLAN IDs and IP membership; prevent duplicate addresses and overlapping networks.
 - Persistent inventory backed by MySQL and PDO prepared statements.
-- Responsive dashboard, visual subnet occupancy map and read-only JSON endpoints.
+- Responsive dashboard with live inventory statistics, subnet occupancy ranking, protocol distribution, VLAN device distribution, and protocol-conflict counts.
+- Visual subnet occupancy map and read-only JSON endpoints.
 - Administrator and read-only viewer accounts, with password hashing and session expiry.
 - CSV import and export (with input validation and spreadsheet formula mitigation).
 - Docker Compose local environment, PHP, MySQL and HTTP integration tests.
@@ -44,6 +45,10 @@ docker compose exec -T app php /var/www/tests/integration.php
 ```
 
 Run the integration test on a fresh disposable database: the test uses fixed synthetic inventory values and rolls back its changes. CI exercises syntax, IP validation, database operations and HTTP smoke tests.
+
+### Inventory dashboard
+
+The default dashboard calculates its KPIs, protocol distribution, per-VLAN device counts, empty network counts, protocol conflicts and top eight subnet occupancy percentages from the authenticated inventory. CIDR totals are exact, including IPv6; occupancy is registered addresses divided by all addresses in each subnet, not a scan of connected devices. Each subnet links directly to the visual map.
 
 ### Subnet occupancy map
 

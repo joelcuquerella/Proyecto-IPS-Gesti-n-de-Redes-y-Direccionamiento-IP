@@ -15,6 +15,7 @@ jobs:
         run: |
           php tests/ip_test.php
           php tests/map_test.php
+          php tests/dashboard_test.php
       - name: Start disposable test database and application
         run: docker compose up -d --build --wait
       - name: Integration tests
