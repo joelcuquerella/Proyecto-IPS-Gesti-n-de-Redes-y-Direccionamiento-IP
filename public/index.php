@@ -102,7 +102,7 @@ if ($view==='calculator' && isset($_GET['cidr'])) {
 }
 ?>
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=h($views[$view])?> · Proyecto IPS</title><link rel="stylesheet" href="style.css"><script src="theme.js" defer></script><script src="app.js" defer></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?=h($views[$view])?> · Proyecto IPS</title><link rel="stylesheet" href="style.css?v=2"><script src="theme.js?v=2" defer></script><script src="app.js" defer></script></head>
 <body class="app-shell"><a class="skip-link" href="#main-content">Saltar al contenido</a>
 <aside class="sidebar"><a class="brand" href="?view=dashboard"><span class="mark" aria-hidden="true">IP</span><strong>Proyecto IPS<small>Gestión de infraestructura</small></strong></a>
 <nav class="sidebar-nav" aria-label="Navegación">
