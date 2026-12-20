@@ -19,7 +19,7 @@ jobs:
       - name: Topology tests
         run: |
           node tests/topology_test.js
-          node --check docs/demo-v3.js
+          node --check docs/demo-topology-v1.js
           cmp public/topology.js docs/topology.js
           cmp public/topology.css docs/topology.css
       - name: Start disposable test database and application
