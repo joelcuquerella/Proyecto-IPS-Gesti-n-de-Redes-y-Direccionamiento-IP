@@ -5,9 +5,10 @@ security_headers(); start_session();
 require_once __DIR__ . '/../src/db.php';
 require_once __DIR__ . '/../src/inventory.php';
 require_once __DIR__ . '/../src/csv.php';
+require_once __DIR__ . '/../src/map.php';
 function h(mixed $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function href(string $view, array $params = []): string { return '?' . http_build_query(['view'=>$view]+$params); }
-$views = ['dashboard'=>'Resumen','networks'=>'Redes','vlans'=>'VLAN','devices'=>'Dispositivos','calculator'=>'Calculadora CIDR'];
+$views = ['dashboard'=>'Resumen','networks'=>'Redes','vlans'=>'VLAN','devices'=>'Dispositivos','map'=>'Mapa de subredes','calculator'=>'Calculadora CIDR'];
 $view = is_string($_GET['view'] ?? null) && isset($views[$_GET['view']]) ? $_GET['view'] : 'dashboard';
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 $error = '';
@@ -69,6 +70,28 @@ if (isset($_GET['edit'])) {
 if ($_SERVER['REQUEST_METHOD']==='POST' && ($_POST['action']??'')==='save' && $error) {
     $edit = array_filter($_POST,'is_scalar');
 }
+if($view==='devices' && $write && !$edit && $_SERVER['REQUEST_METHOD']==='GET' && is_string($_GET['network_id']??null) && is_string($_GET['ip']??null)){
+    foreach($networks as $net){
+        if((string)$net['id']!==$_GET['network_id']) continue;
+        try{
+            $prefill=canonical_ip($_GET['ip']);
+            if(contains_ip(parse_cidr($net['cidr']),$prefill)) $edit=['network_id'=>$net['id'],'ip'=>$prefill];
+        }catch(InvalidArgumentException $ignored){}
+        break;
+    }
+}
+$selectedNetwork=null;$map=null;$mapNetwork=null;
+if($ready && $view==='map' && $networks){
+    $requested=is_string($_GET['network']??null)?$_GET['network']:null;
+    foreach($networks as $net) if((string)$net['id']===$requested) $selectedNetwork=$net;
+    if(!$selectedNetwork) $selectedNetwork=$networks[0];
+    $mapNetwork=parse_cidr($selectedNetwork['cidr']);
+    $networkDevices=array_filter($devices,fn($d)=>(int)$d['network_id']===(int)$selectedNetwork['id']);
+    try{
+        if(isset($_GET['jump']) && !is_string($_GET['jump'])) throw new InvalidArgumentException('Dirección no válida.');
+        $map=subnet_map($mapNetwork,$networkDevices,$_GET['jump']??null);
+    }catch(InvalidArgumentException $e){$error=$e->getMessage();$map=subnet_map($mapNetwork,$networkDevices);}
+}
 $search = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 $filtered = $search === '' ? $items : array_filter($items, fn($item)=>stripos(implode(' ', array_map('strval',$item)),$search)!==false);
 $calc = null; $calcError = '';
@@ -85,7 +108,9 @@ if ($view==='calculator' && isset($_GET['cidr'])) {
 <?php if($flash): ?><p role="status" class="alert"><?=h($flash)?></p><?php endif ?>
 <?php if($view==='dashboard'): ?>
 <div class="metrics"><?php foreach(['networks'=>count($networks),'vlans'=>count($vlans),'devices'=>count($devices)] as $key=>$total): ?><a class="card metric" href="<?=h(href($key))?>"><span><?=h($views[$key])?></span><strong><?=$ready?h($total):'—'?></strong><small>Ver inventario →</small></a><?php endforeach ?></div>
-<section class="card"><h2>Redes registradas</h2><?php if (!$networks): ?><p class="muted">No hay redes registradas.</p><?php if($write): ?><a class="button" href="?view=networks">Crear red</a><?php endif ?><?php else: ?><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>CIDR</th><th>VLAN</th></tr></thead><tbody><?php foreach($networks as $n): ?><tr><td><?=h($n['name'])?></td><td class="mono"><?=h($n['cidr'])?></td><td><?=h($n['tag']??'—')?></td></tr><?php endforeach ?></tbody></table></div><?php endif ?></section>
+<section class="card"><h2>Redes registradas</h2><?php if (!$networks): ?><p class="muted">No hay redes registradas.</p><?php if($write): ?><a class="button" href="?view=networks">Crear red</a><?php endif ?><?php else: ?><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>CIDR</th><th>VLAN</th></tr></thead><tbody><?php foreach($networks as $n): ?><tr><td><?=h($n['name'])?></td><td class="mono"><a href="<?=h(href('map',['network'=>$n['id']]))?>"><?=h($n['cidr'])?></a></td><td><?=h($n['tag']??'—')?></td></tr><?php endforeach ?></tbody></table></div><?php endif ?></section>
+<?php elseif($view==='map' && $ready): ?>
+<?php require __DIR__.'/../src/map_view.php'; ?>
 <?php elseif($view==='calculator'): ?>
 <section class="card calculator"><h2>Calcula un bloque CIDR IPv4 o IPv6</h2><form method="get" class="fields"><input type="hidden" name="view" value="calculator"><label>Dirección y prefijo<input name="cidr" placeholder="192.0.2.15/24" required value="<?=h(is_string($_GET['cidr']??null)?$_GET['cidr']:'')?>"></label><button>Calcular</button></form>
 <?php if($calcError): ?><p class="error alert"><?=h($calcError)?></p><?php endif ?>
@@ -97,5 +122,5 @@ if ($view==='calculator' && isset($_GET['cidr'])) {
 <?php else: ?><label>Dirección IP<input name="ip" required maxlength="45" value="<?=h($edit['ip']??'')?>"></label><label>Red<select name="network_id" required><option value="">Selecciona una red</option><?php foreach($networks as $n): ?><option value="<?=h($n['id'])?>" <?=(string)$n['id']===(string)($edit['network_id']??'')?'selected':''?>><?=h($n['name'].' · '.$n['cidr'])?></option><?php endforeach ?></select></label><label>Notas<textarea name="notes" maxlength="500"><?=h($edit['notes']??'')?></textarea></label><?php if(!$networks): ?><p class="muted">Crea una red antes de registrar dispositivos.</p><?php endif ?>
 <?php endif ?><button>Guardar</button><?php if($edit): ?><a href="<?=h(href($view))?>">Cancelar</a><?php endif ?></form><hr><h2>Importar CSV</h2><form method="post" enctype="multipart/form-data" class="fields"><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><input type="hidden" name="action" value="import"><label>Archivo CSV<input type="file" name="csv" accept=".csv,text/csv" required></label><small class="muted">Columnas: <?=h(implode(', ',csv_columns($view)))?>. Hasta 1 MB y 1.000 filas; solo altas.</small><button>Importar</button></form></section><?php endif ?>
 <section class="card"><div class="section-title"><h2>Registros <span class="count"><?=count($filtered)?></span></h2><a href="<?=h(href($view,['export'=>1]))?>">Exportar CSV</a><form method="get"><input type="hidden" name="view" value="<?=h($view)?>"><label class="sr-only" for="search">Buscar</label><input id="search" name="q" placeholder="Buscar..." value="<?=h($search)?>"></form></div>
-<div class="table-wrap"><table><thead><tr><th>Nombre</th><th><?=$view==='vlans'?'Etiqueta':($view==='networks'?'CIDR':'IP')?></th><?php if($view!=='vlans'): ?><th><?=$view==='networks'?'VLAN':'Red'?></th><?php endif ?><?php if($write): ?><th>Acciones</th><?php endif ?></tr></thead><tbody><?php foreach($filtered as $item): ?><tr><td><?=h($item['name'])?></td><td class="mono"><?=h($view==='vlans'?$item['tag']:($view==='networks'?$item['cidr']:$item['ip']))?></td><?php if($view!=='vlans'): ?><td><?=h($view==='networks'?($item['tag']??'—'):$item['network_name'])?></td><?php endif ?><?php if($write): ?><td><div class="actions"><a href="<?=h(href($view,['edit'=>$item['id']]))?>">Editar</a><form method="post" data-confirm-delete><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=h($item['id'])?>"><button class="danger">Eliminar</button></form></div></td><?php endif ?></tr><?php endforeach ?></tbody></table></div><?php if(!$filtered): ?><p class="muted">No se encontraron registros.</p><?php endif ?></section></div>
+<div class="table-wrap"><table><thead><tr><th>Nombre</th><th><?=$view==='vlans'?'Etiqueta':($view==='networks'?'CIDR':'IP')?></th><?php if($view!=='vlans'): ?><th><?=$view==='networks'?'VLAN':'Red'?></th><?php endif ?><?php if($write): ?><th>Acciones</th><?php endif ?></tr></thead><tbody><?php foreach($filtered as $item): ?><tr><td><?=h($item['name'])?></td><td class="mono"><?php if($view==='networks'): ?><a href="<?=h(href('map',['network'=>$item['id']]))?>"><?=h($item['cidr'])?></a><?php else: ?><?=h($view==='vlans'?$item['tag']:$item['ip'])?><?php endif ?></td><?php if($view!=='vlans'): ?><td><?=h($view==='networks'?($item['tag']??'—'):$item['network_name'])?></td><?php endif ?><?php if($write): ?><td><div class="actions"><a href="<?=h(href($view,['edit'=>$item['id']]))?>">Editar</a><form method="post" data-confirm-delete><input type="hidden" name="csrf" value="<?=h($_SESSION['csrf'])?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?=h($item['id'])?>"><button class="danger">Eliminar</button></form></div></td><?php endif ?></tr><?php endforeach ?></tbody></table></div><?php if(!$filtered): ?><p class="muted">No se encontraron registros.</p><?php endif ?></section></div>
 <?php endif ?></main></body></html>

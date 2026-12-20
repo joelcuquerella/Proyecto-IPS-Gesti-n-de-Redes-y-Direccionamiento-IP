@@ -10,7 +10,7 @@ Proyecto IPS is a lightweight, self-hosted web application for network inventory
 - Normalize IPv4 and IPv6 CIDR blocks and calculate their first and last addresses.
 - Validate VLAN IDs and IP membership; prevent duplicate addresses and overlapping networks.
 - Persistent inventory backed by MySQL and PDO prepared statements.
-- Responsive dashboard and read-only JSON endpoints.
+- Responsive dashboard, visual subnet occupancy map and read-only JSON endpoints.
 - Administrator and read-only viewer accounts, with password hashing and session expiry.
 - CSV import and export (with input validation and spreadsheet formula mitigation).
 - Docker Compose local environment, PHP, MySQL and HTTP integration tests.
@@ -44,6 +44,12 @@ docker compose exec -T app php /var/www/tests/integration.php
 ```
 
 Run the integration test on a fresh disposable database: the test uses fixed synthetic inventory values and rolls back its changes. CI exercises syntax, IP validation, database operations and HTTP smoke tests.
+
+### Subnet occupancy map
+
+Open **Mapa de subredes** or select a CIDR from the inventory. The map shows registered assignments, unregistered addresses, IPv4 network/broadcast reservations and conflicts where a registered device uses one of those reservations. It supports IPv4 and IPv6, uses 64-address windows, and accepts a jump to any address in the selected subnet. Totals remain exact even for a full IPv6 address space. Administrators can select available cells to prefill a device record; viewers can inspect the map without editing.
+
+The map reflects inventory records only, not whether an address is actually unused on the network. IPv4 /31 and /32 blocks do not reserve network/broadcast cells; IPv6 special-use and manual reservations are not yet modeled.
 
 ### Read-only JSON interface
 

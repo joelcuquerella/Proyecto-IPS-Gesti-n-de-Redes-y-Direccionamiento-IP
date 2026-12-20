@@ -12,7 +12,9 @@ jobs:
       - name: PHP syntax checks
         run: find public src config tests bin -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: IP unit tests
-        run: php tests/ip_test.php
+        run: |
+          php tests/ip_test.php
+          php tests/map_test.php
       - name: Start disposable test database and application
         run: docker compose up -d --build --wait
       - name: Integration tests
